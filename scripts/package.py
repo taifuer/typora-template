@@ -4,15 +4,17 @@ import argparse
 import hashlib
 from pathlib import Path
 import re
+import subprocess
+import sys
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 # Explicit inputs keep caches, editor lock files and installed Typora assets out.
 WORD_FILES = ('standard.docx', 'tech.docx')
-QUIETYPE_FILES = ('quietype.css',)
+QUIETYPE_FILES = ('quietype.css', 'quietype-teal.css', 'quietype-slate.css')
 PACKAGES = {
     'typora-word': ('word/templates', WORD_FILES),
-    'quietype': ('themes/quietype', QUIETYPE_FILES),
+    'quietype': ('themes/quietype/build/themes', QUIETYPE_FILES),
 }
 
 
@@ -35,11 +37,12 @@ def package(name, version, source, files, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--version', default='dev', help='Release version, e.g. 0.2.2 or v0.2.2; defaults to dev')
+    parser.add_argument('--version', default='dev', help='Release version, e.g. 0.3.0 or v0.3.0 (default: dev)')
     args = parser.parse_args()
     version = args.version.removeprefix('v')
     if version != 'dev' and not re.fullmatch(r'\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?', version):
-        parser.error('Use a version such as 0.2.2, v0.2.2 or 0.2.2-rc.1.')
+        parser.error('Use a version such as 0.3.0, v0.3.0 or 0.3.0-rc.1.')
+    subprocess.run([sys.executable, ROOT / 'themes/quietype/scripts/build_variants.py'], check=True)
     required = [f'{source}/{name}' for source, files in PACKAGES.values() for name in files]
     missing = [name for name in required if not (ROOT / name).is_file()]
     if missing:

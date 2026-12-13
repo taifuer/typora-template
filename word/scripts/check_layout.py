@@ -14,6 +14,10 @@ lang: zh-CN
 
 普通正文保持左对齐。
 
+> [参考文档][ref]包含 [`a b`][ref] 和普通代码 `a b`。
+
+[ref]: https://example.com/reference
+
 ![带题注图片，说明应紧跟图片。](retry-flow.png){width=5cm}
 
 ![](retry-flow.png){width=5cm}
@@ -48,15 +52,24 @@ def check(path, filtered):
     actual = [p.find('w:pPr/w:pStyle', NS).get(Q + 'val') for p in image_paragraphs]
     assert actual == expected, (path, actual)
     assert '行内图片' in text(image_paragraphs[3])
-    assert doc.find('.//w:hyperlink', NS) is not None
+    quote = next(p for p in doc.findall('.//w:p', NS)
+                 if p.find('w:pPr/w:pStyle[@w:val="BlockText"]', NS) is not None)
+    links = quote.findall('w:hyperlink', NS)
+    assert [text(link) for link in links] == ['参考文档', 'a b']
+    assert [link.find('.//w:rStyle', NS).get(Q + 'val') for link in links] == [
+        'Hyperlink', 'LinkedCode' if filtered else 'VerbatimChar']
+    assert quote.find('w:r/w:rPr/w:rStyle[@w:val="VerbatimChar"]', NS) is not None
     assert any(name.startswith('word/media/') for name in parts), 'Missing embedded images'
     for row in doc.findall('.//w:tbl/w:tr', NS):
         alignments = [cell.find('.//w:pPr/w:jc', NS).get(Q + 'val') for cell in row.findall('w:tc', NS)]
         assert alignments == ['left', 'center', 'right'], alignments
     for table in doc.findall('.//w:tbl', NS):
+        width = table.find('w:tblPr/w:tblW', NS)
+        assert (width.get(Q + 'type'), width.get(Q + 'w')) == (
+            ('pct', '5000') if filtered else ('auto', '0'))
         direct = table.find('w:tblPr/w:jc', NS)
         assert direct is None or direct.get(Q + 'val') == 'center', 'Direct formatting overrides table style'
-    print(f'PASS {path.relative_to(ROOT)}: image styles, inline image, explicit style, column alignment')
+    print(f'PASS {path.relative_to(ROOT)}: images, quote links, table width and alignment')
 
 
 def main():
@@ -67,10 +80,12 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     (folder / 'layout.md').write_text(SOURCE, encoding='utf-8')
     native = run(args.pandoc, ['-f', 'markdown', '-t', 'native', '-s'], SOURCE.encode())
+    filters = ['--lua-filter', native_path(ROOT / 'filters/reading.lua', args.pandoc),
+               '--lua-filter', native_path(ROOT / 'filters/center-images.lua', args.pandoc)]
     for name in ('standard', 'tech'):
         for reader, data in [('markdown', SOURCE.encode()), ('native', native)]:
             for filtered in (False, True):
-                extra = ['--lua-filter', native_path(ROOT / 'filters/center-images.lua', args.pandoc)] if filtered else []
+                extra = filters if filtered else []
                 result = run(args.pandoc, ['-f', reader, '-t', 'docx', '--reference-doc',
                     native_path(ROOT / f'templates/{name}.docx', args.pandoc), '--resource-path',
                     native_path(ROOT / 'examples/assets', args.pandoc), *extra, '-o', '-'], data)
@@ -78,8 +93,7 @@ def main():
                 path.write_bytes(result)
                 check(path, filtered)
     baseline = run(args.pandoc, ['-f', 'markdown', '-t', 'html'], SOURCE.encode())
-    filtered = run(args.pandoc, ['-f', 'markdown', '-t', 'html', '--lua-filter',
-        native_path(ROOT / 'filters/center-images.lua', args.pandoc)], SOURCE.encode())
+    filtered = run(args.pandoc, ['-f', 'markdown', '-t', 'html', *filters], SOURCE.encode())
     assert baseline == filtered, 'Filter must not change other output formats'
 
 

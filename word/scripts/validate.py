@@ -26,6 +26,16 @@ def styles(parts):
 
 
 def validate_layout_styles(ss):
+    sizes = [int(ss[sid].find('w:rPr/w:sz', NS).get(Q + 'val'))
+             for sid in ['Title', *(f'Heading{i}' for i in range(1, 7))]]
+    assert all(a > b for a, b in zip(sizes, sizes[1:])), sizes
+    assert ss['BlockText'].find('w:pPr/w:pBdr/w:left', NS) is not None
+    for sid in ('Quote', 'FootnoteBlockText'):
+        assert ss[sid].find('w:basedOn', NS).get(Q + 'val') == 'BlockText'
+    for sid in ('Hyperlink', 'FollowedHyperlink'):
+        assert ss[sid].find('w:rPr/w:u', NS).get(Q + 'val') == 'single'
+    assert ss['LinkedCode'].find('w:basedOn', NS).get(Q + 'val') == 'Hyperlink'
+    assert ss['LinkedCode'].find('w:rPr/w:rFonts', NS).get(Q + 'ascii') == 'Consolas'
     assert ss['Table'].find('w:tblPr/w:jc', NS).get(Q + 'val') == 'center'
     for sid in ('Figure', 'CaptionedFigure', 'Caption', 'TableCaption', 'ImageCaption'):
         assert ss[sid].find('w:pPr/w:jc', NS).get(Q + 'val') == 'center', sid
@@ -82,7 +92,12 @@ def validate_export(path, reference):
     else:
         assert all(node.get(Q + 'val') == '000000' for s in ss.values() for node in s.findall('.//w:color', NS)), 'Standard text must be black'
     assert doc.find('.//w:footnoteReference', NS) is not None
+    assert doc.find('.//w:hyperlink/w:r/w:rPr/w:rStyle[@w:val="Hyperlink"]', NS) is not None
+    if path.stem == 'style-coverage':
+        assert doc.find('.//w:hyperlink/w:r/w:rPr/w:rStyle[@w:val="LinkedCode"]', NS) is not None
     for table in doc.findall('.//w:tbl', NS):
+        width = table.find('w:tblPr/w:tblW', NS)
+        assert (width.get(Q + 'type'), width.get(Q + 'w')) == ('pct', '5000')
         first = table.find('w:tr', NS)
         assert first.find('w:trPr/w:tblHeader', NS) is not None, 'Missing repeating header'
     print(f'PASS {path.relative_to(ROOT)}: styles, code text, semantic structure, header rows, page field')

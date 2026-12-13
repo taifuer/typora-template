@@ -5,7 +5,7 @@
 | 附件 | 内容 |
 |---|---|
 | `typora-word-版本号.zip` | 仅包含 `standard.docx` 和 `tech.docx` |
-| `quietype-版本号.zip` | 仅包含 `quietype.css` |
+| `quietype-版本号.zip` | 仅包含 `quietype.css`、`quietype-teal.css`、`quietype-slate.css` |
 | `SHA256SUMS` | 两个 ZIP 的 SHA-256 校验值 |
 
 ## 仓库布局
@@ -16,9 +16,9 @@
 - 各目录的 `build/`：本地验证和渲染中间文件，不纳入 Git。
 - 根目录 `dist/`：发布附件，不纳入 Git。
 
-两个 ZIP 的根目录直接放置可安装文件。说明、样例、预览、可选图片配置和开发脚本保留在仓库中，不放入下载包。
+两个 ZIP 的根目录直接放置可安装文件。说明、样例、预览、可选导出脚本和开发脚本保留在仓库中。
 
-Quietype 只需安装 `quietype.css`，不导入或依赖其他主题 CSS。Typora 自带的编辑器、代码高亮、公式和图形渲染功能由应用提供，无需额外安装主题、字体或脚本。开发时的浏览器预览会读取本机 Typora 的运行时资源，这些资源不属于主题依赖，也不随包分发。
+Quietype 默认墨蓝。打包时从同一份排版生成青绿和石板灰，每个 CSS 均可独立安装。开发预览使用的本机 Typora 渲染组件和字体均不随包分发。
 
 ## 发布前检查
 
@@ -34,15 +34,15 @@ Quietype 只需安装 `quietype.css`，不导入或依赖其他主题 CSS。Typo
 在仓库根目录执行：
 
 ```bash
-python3 scripts/package.py --version 0.2.2
+python3 scripts/package.py --version 0.3.0
 ```
 
 生成：
 
 ```text
 dist/
-├── typora-word-0.2.2.zip
-├── quietype-0.2.2.zip
+├── typora-word-0.3.0.zip
+├── quietype-0.3.0.zip
 └── SHA256SUMS
 ```
 
@@ -58,23 +58,23 @@ Windows 可用 PowerShell 的 `Get-FileHash` 获取 SHA-256，并与 `SHA256SUMS
 
 ## 发布 Release
 
-将最终提交推送后，在 [GitHub Releases](https://github.com/taifuer/typora-template/releases) 创建对应版本，标签指向已验证的提交，上传上面的三个附件。以下以 `v0.2.2` 为例，发布新版本时替换版本号。
+将最终提交推送后，在 [GitHub Releases](https://github.com/taifuer/typora-template/releases) 创建对应版本，标签指向已验证的提交，上传上面的三个附件。以下以 `v0.3.0` 为例，发布新版本时替换版本号。
 
 也可先创建草稿并上传附件，检查后发布：
 
 ```bash
-gh release create v0.2.2 --draft --target COMMIT_SHA \
-  --title 'v0.2.2 · Quietype 与 Word 导出模板' \
+gh release create v0.3.0 --draft --target COMMIT_SHA \
+  --title 'v0.3.0 · Quietype 与 Word 导出模板' \
   --notes-file /path/to/release-notes.md \
-  dist/typora-word-0.2.2.zip dist/quietype-0.2.2.zip \
+  dist/typora-word-0.3.0.zip dist/quietype-0.3.0.zip \
   dist/SHA256SUMS
-gh release edit v0.2.2 --draft=false --latest
+gh release edit v0.3.0 --draft=false --latest
 ```
 
 发布后下载附件重新校验，并确认版本标签指向预期提交。正式附件保持固定；后续更新使用新版本号。GitHub 自动提供的 Source code 是完整仓库快照，两个命名 ZIP 仅包含各自的可安装文件。
 
 ## 版本保留
 
-当前只保留最新的 `v0.2.2` Release。后续新版本发布并完成下载校验后，清理被替代的旧 Release 及附件，保留全部 Git 标签和提交历史。遇到较大的样式或兼容性调整时，可暂时保留上一稳定版，最多保留两个 Release，方便回退。
+通常只保留最新稳定版。遇到较大的样式或兼容性调整时，可暂时保留上一稳定版，最多保留两个 Release，方便回退。发布后先下载并校验新附件，再清理被替代的旧 Release。保留全部 Git 标签和提交历史。
 
 删除旧 Release 会使其附件下载链接失效，因此先更新 README 下载入口，并确认旧附件已备份。清理时只删除 Release，不使用 `--cleanup-tag`，不移动或删除历史标签。

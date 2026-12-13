@@ -49,7 +49,9 @@ toc-title: 目录
 
 > 这是引用段落。左侧标线用于提示这段内容来自另一个上下文。中文引用保持正体。
 >
-> 引用中可以出现**强调**、`inline_code` 和第二个段落。
+> 引用中有**强调**、`inline_code`、[参考链接][guide] 和 [`--reference-doc`](https://pandoc.org/MANUAL.html#option--reference-doc)。
+
+[guide]: https://support.typora.io/Export/
 
 引用结束后的正文应该恢复正常宽度和颜色。
 
@@ -106,7 +108,7 @@ very_long_identifier_abcdefghijklmnopqrstuvwxyz_0123456789_abcdefghijklmnopqrstu
 
 | 类型 | 左对齐文本 | 数值 |
 |:--|:--|--:|
-| 中文 | 普通正文，检查表格内边距 | 123.45 |
+| 中文 | [导出说明][guide]，检查表格内边距 | 123.45 |
 | 代码 | `some_value` | 7 |
 | 强调 | **必须保留**，允许换行的较长说明文字 | 999 |
 

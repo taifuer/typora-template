@@ -66,7 +66,7 @@ window.addEventListener('load', async () => {
         })),
         tables: [...write.querySelectorAll('table')].map(el => ({
             scrollable: el.parentElement.scrollWidth > el.parentElement.clientWidth,
-            centered: centered(el, el.parentElement),
+            fullWidth: Math.abs(rect(el).width - el.parentElement.clientWidth) < 2,
             alignmentPreserved: [...el.querySelectorAll('[style*="text-align"]')]
                 .every(cell => getComputedStyle(cell).textAlign === cell.style.textAlign)
         })),
@@ -158,12 +158,12 @@ def document(content, resources, font_dir, runtime):
 <script>{MEASURE}</script></body></html>'''
 
 
-def browser_run(browser, source, folder, width, height=1000, screenshot=None):
+def browser_run(browser, source, folder, width, height=1000, screenshot=None, scale=1):
     with tempfile.TemporaryDirectory(prefix='browser-', dir=folder) as profile:
         args = [browser, '--headless', '--disable-gpu', '--hide-scrollbars',
             '--no-first-run', '--disable-background-networking', '--disable-extensions',
             '--allow-file-access-from-files', '--timeout=5000',
-            f'--window-size={width},{height}', '--force-device-scale-factor=1',
+            f'--window-size={width},{height}', f'--force-device-scale-factor={scale}',
             '--virtual-time-budget=6000', f'--user-data-dir={profile}', '--dump-dom']
         if hasattr(os, 'geteuid') and os.geteuid() == 0:
             args.insert(1, '--no-sandbox')
@@ -216,10 +216,12 @@ def main():
     for name, markdown in variants.items():
         path = folder / f'{name}.html'
         path.write_text(document(fragment(args.pandoc, markdown), resources, font_dir, runtime), encoding='utf-8')
+        portrait = name in ('reading', 'code')
         widths = ((420, 860, 1920) if name in ('article', 'coverage')
-            else (420, 1360) if name in ('diagrams', 'markers') else (1360,))
+            else (748,) if portrait else (420, 1360))
         for width in widths:
-            report = browser_run(args.browser, path, folder, width)
+            scale = 2 if portrait else 1
+            report = browser_run(args.browser, path, folder, width, scale=scale)
             assert not report['overflow'], (name, width, 'page overflow')
             assert report['writeWidth'] <= 1180, (name, width, 'line length')
             assert not report['runtime']['errors'], (name, report['runtime']['errors'])
@@ -231,14 +233,14 @@ def main():
                     for note in report['diagramNotes']), (name, 'diagram note contrast')
             assert report['fontErrors'] == 0, (name, width, 'preview font failed')
             assert all(i['loaded'] and i['fits'] and i['centered'] for i in report['images']), (name, width, 'image')
-            assert all(t['alignmentPreserved'] and (t['scrollable'] or t['centered'])
+            assert all(t['alignmentPreserved'] and (t['scrollable'] or t['fullWidth'])
                 for t in report['tables']), (name, width, 'table alignment')
             report['minCodeContrast'] = round(min((contrast(c['color'], c['background'])
                 for c in report.pop('colors')), default=21), 2)
             assert report['minCodeContrast'] >= 4.5, (name, width, 'code contrast')
-            if name in ('reading', 'code', 'diagrams', 'markers') and width == 1360:
+            if portrait or width == 1360:
                 output = ROOT / f'previews/quietype-{name}.png'
-                browser_run(args.browser, path, folder, width, report['height'], output)
+                browser_run(args.browser, path, folder, width, report['height'], output, scale)
                 print(output.relative_to(ROOT))
             reports[f'{name}-{width}'] = report
     (folder / 'metrics.json').write_text(json.dumps(reports, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

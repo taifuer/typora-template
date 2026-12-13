@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check footnote consistency and real print-media table overflow with local Chromium."""
+"""Check reading styles and print-media table overflow with local Chromium."""
 import argparse
 import hashlib
 import json
@@ -77,7 +77,15 @@ class Browser:
         self.process.stdout.close()
 
 
-FIXTURE = '''<h1>脚注与表格回归检查</h1>
+FIXTURE = '''<h1>阅读样式检查</h1>
+<h2>二级</h2><h3>三级</h3><h4>四级</h4><h5>五级</h5><h6>六级</h6>
+<blockquote><p>引用内的
+<span md-inline="link" class="md-link"><a href="https://example.org">普通链接</a></span>
+<span md-inline="reflink"><a data-ref="ref" href="#">参考链接</a></span>
+<a class="md-url" href="https://example.org">https://example.org</a>
+<a href="#section" class="md-inner-link"><span md-inline="code"><code>retry</code></span></a>
+</p><blockquote><p>嵌套引用</p></blockquote></blockquote>
+<div class="footnotes md-def-link"><span class="md-def-content md-def-url">https://example.org</span></div>
 <p class="md-def-footnote"><span class="md-def-name">note</span><span class="md-def-content">编辑态脚注说明。</span></p>
 <section class="footnotes"><ol><li><p>组件预览脚注说明。</p></li></ol></section>
 <div class="footnotes-area"><div class="footnote-line"><span class="md-fn-count">1</span><span>原生 HTML 导出脚注说明。</span></div></div>
@@ -113,6 +121,14 @@ MEASURE = r'''() => {
     });
     return {bodyFontSize: parseFloat(getComputedStyle(document.querySelector('#write')).fontSize),
         printMedia: matchMedia('print').matches,
+        headings: [...document.querySelectorAll('#write :is(h1,h2,h3,h4,h5,h6)')]
+            .map(el => parseFloat(getComputedStyle(el).fontSize)),
+        links: [...document.querySelectorAll('blockquote a, .md-def-url')]
+            .map(el => getComputedStyle(el).textDecorationLine),
+        codeLink: getComputedStyle(document.querySelector('a code')).color ===
+            getComputedStyle(document.querySelector('a.md-inner-link')).color,
+        quote: footnote('blockquote blockquote p'),
+        link: footnote('blockquote a'),
         footnotes: ['.md-def-footnote .md-def-content', '.footnotes p',
             '.footnotes-area .footnote-line'].map(footnote), tables};
 }'''
@@ -175,6 +191,15 @@ def main():
                             errors.append('print media emulation did not take effect')
                         if abs(case['bodyFontSize'] - size) > .01:
                             errors.append('body does not respect the selected font size')
+                        headings = case['headings']
+                        if len(headings) != 6 or not all(a > b for a, b in zip(headings, headings[1:])):
+                            errors.append('heading sizes do not decrease at every level')
+                        if case['links'] != ['underline'] * 5 or not case['codeLink']:
+                            errors.append('link decoration or inline code color is missing')
+                        for role in ('quote', 'link'):
+                            sample = case[role]
+                            if contrast(sample['foreground'], sample['background']) < 4.5:
+                                errors.append(f'{role} contrast is below 4.5:1')
                         if max(n['fontSize'] for n in notes) - min(n['fontSize'] for n in notes) > .05:
                             errors.append('footnote sizes differ between editor/preview/export markup')
                         if any(not .8 <= n['fontSize'] / size <= .95 for n in notes):
@@ -186,6 +211,8 @@ def main():
                         for table_result in case['tables']:
                             if media == 'print' and any(table_result[key] != 'visible' for key in ('overflowX', 'overflowY')):
                                 errors.append(f'printed table clips content (focused={table_result["focused"]})')
+                            if media == 'print' and table_result['scrollWidth'] > table_result['clientWidth'] + 1:
+                                errors.append('printed long identifier overflows the table')
                             if media == 'screen' and not table_result['focused'] and not (
                                     table_result['overflowX'] == 'auto' and table_result['canScroll']):
                                 errors.append('unfocused wide table is not scrollable on screen')

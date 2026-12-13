@@ -9,33 +9,35 @@
 
 ## 使用
 
-在同一个 [Release](https://github.com/taifuer/typora-template/releases/latest) 中按需下载：Word 包只含两份 DOCX 模板，主题包只含 `quietype.css`。说明、样例和预览保留在仓库中。
+在 [最新版本](https://github.com/taifuer/typora-template/releases/latest) 中按需下载，解压后即可安装。
 
-| 内容 | 下载包 |
-|---|---|
-| Word 导出模板 | [typora-word-0.2.2.zip](https://github.com/taifuer/typora-template/releases/download/v0.2.2/typora-word-0.2.2.zip) |
-| Quietype 阅读主题 | [quietype-0.2.2.zip](https://github.com/taifuer/typora-template/releases/download/v0.2.2/quietype-0.2.2.zip) |
+| 内容 | 下载 | 包含文件 |
+|---|---|---|
+| Word 导出模板 | [typora-word-0.3.0.zip](https://github.com/taifuer/typora-template/releases/download/v0.3.0/typora-word-0.3.0.zip) | 标准黑白、技术文档两份 DOCX |
+| Quietype 阅读主题 | [quietype-0.3.0.zip](https://github.com/taifuer/typora-template/releases/download/v0.3.0/quietype-0.3.0.zip) | 墨蓝、青绿、石板灰三份独立 CSS |
 
 ### 导出 Word
 
-需要先安装 [Pandoc](https://support.typora.io/Install-and-Use-Pandoc/)并重启 Typora；若未自动识别，在导出设置中指定 Pandoc 路径。
+先安装 [Pandoc](https://support.typora.io/Install-and-Use-Pandoc/) 并重启 Typora。若未自动识别，在导出设置中指定 Pandoc 路径。
 
-1. 解压 Word 模板包，将 `standard.docx` 或 `tech.docx` 保存到本地固定目录。
-2. 在 Typora **偏好设置 → 导出 → Word (.docx) → 样式参考**中选择该文件。
+1. 将 `standard.docx` 或 `tech.docx` 保存到本地固定目录。
+2. 在 Typora **偏好设置 → 导出 → Word (.docx) → 样式文件** 中选择该文件。
 3. 执行 **文件 → 导出 → Word (.docx)**。
+
+要复现演示中的满宽表格与紧凑列表，按[说明](word/README.md#可选设置)另存脚本并配置一次。
 
 ### 安装 Quietype
 
-1. 解压主题包，在 Typora **偏好设置 → 外观 → 打开主题文件夹**中放入 `quietype.css`。
-2. 重启 Typora，在 **主题**菜单中选择 **Quietype**。
+1. 在 Typora **偏好设置 → 外观 → 打开主题文件夹** 中放入选中的 CSS 文件。
+2. 重启 Typora，在 **主题** 菜单中选择对应配色。
 
-Quietype 是独立的单文件主题，无需其他主题 CSS 或额外字体。
+默认使用墨蓝（`quietype.css`）。喜欢原来的青绿可选 `quietype-teal.css`，偏好灰调可选 `quietype-slate.css`。
 
 ## 演示
 
 ### Word 导出模板
 
-左侧是 Markdown 渲染预览，右侧是对应内容的 Word 导出效果。点击图片查看大图。
+左侧用 Quietype 渲染 Markdown，右侧是同一段内容在 Word 中的第一页。两份样例均启用了[满宽表格和紧凑列表](word/README.md#可选设置)。
 
 **标准黑白**
 
@@ -45,17 +47,17 @@ Quietype 是独立的单文件主题，无需其他主题 CSS 或额外字体。
 
 **技术文档**
 
-| Markdown | Word · 第 2 页 |
+| Markdown | Word · 第 1 页 |
 |:---:|:---:|
 | [![技术文档 Markdown 预览](word/previews/technical-blog-markdown.png)](word/previews/technical-blog-markdown.png) | [![技术文档 Word 导出](word/previews/technical-blog.png)](word/previews/technical-blog.png) |
 
 ### Quietype 阅读主题
 
-下面两张为 Windows Typora 1.12.4 正文区域的实机截图，分别展示正文和代码。更多图形和公式效果见[主题演示](themes/quietype/README.md#演示)。
+以下预览用本机 Typora 渲染组件在浏览器中生成。更多图形和公式效果见[主题演示](themes/quietype/README.md#演示)。
 
 | 正文与图表 | 代码与高亮 |
 |:---:|:---:|
-| [![Quietype 在 Typora 中的正文、引用与表格](themes/quietype/previews/quietype-typora-reading.png)](themes/quietype/previews/quietype-typora-reading.png) | [![Quietype 在 Typora 中的中英文代码与语法高亮](themes/quietype/previews/quietype-typora-code.png)](themes/quietype/previews/quietype-typora-code.png) |
+| [![Quietype 正文、引用与表格](themes/quietype/previews/quietype-reading.png)](themes/quietype/previews/quietype-reading.png) | [![Quietype 中英文代码与语法高亮](themes/quietype/previews/quietype-code.png)](themes/quietype/previews/quietype-code.png) |
 
 ## 开发者
 

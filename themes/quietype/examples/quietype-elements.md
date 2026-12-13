@@ -51,7 +51,11 @@ $$
 
 > 重试是一种恢复手段。只有在重复执行不会产生额外副作用时，才适合自动重试。
 >
-> 引用可以包含第二段、**强调**和 `inline_code`，但应与普通正文清楚区分。
+> 例如，客户端收到 [HTTP 503][status] 时，可以先查看响应里的 [`Retry-After`](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Reference/Headers/Retry-After)。
+>
+> > 即使服务端建议稍后再试，客户端也应遵守**总等待上限**。
+
+[status]: https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Reference/Status/503
 
 > [!NOTE]
 > 总尝试次数包含第一次请求。

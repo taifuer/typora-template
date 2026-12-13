@@ -22,7 +22,7 @@ R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 FONT = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Microsoft YaHei" w:cs="Times New Roman"/>'
 MONO = '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:eastAsia="Microsoft YaHei" w:cs="Consolas" w:hint="default"/>'
 LANG = '<w:lang w:val="en-US" w:eastAsia="zh-CN"/>'
-INK, LINK = "000000", "215E78"
+INK, LINK = "000000", "265D91"
 
 
 def fragment(xml):
@@ -109,14 +109,17 @@ def make_styles(base, token_names):
     style("Normal", "Normal", based=None, p=plain + '<w:wordWrap w:val="1"/>' + spacing() + '<w:jc w:val="left"/>', r=FONT + color(INK) + size(22) + LANG, default=True)
     for sid, name in [("BodyText", "Body Text"), ("FirstParagraph", "First Paragraph")]:
         style(sid, name, p=spacing(after=140) + '<w:ind w:firstLine="0"/>')
-    style("Compact", "Compact", p=spacing(after=60, line=300))
+    style("Compact", "Compact", p=spacing(after=40, line=300))
     style("Title", "Title", p='<w:keepNext/><w:keepLines/>' + spacing(after=180, line=288), r=FONT + '<w:b/><w:bCs/>' + color(INK) + size(50))
     style("Subtitle", "Subtitle", p='<w:keepNext/>' + spacing(after=220, line=300), r=color(INK) + size(24))
     style("Author", "Author", p='<w:keepNext/>' + spacing(after=40, line=276), r=color(INK) + size(19))
-    style("Date", "Date", p=spacing(after=280, line=276), r=color(INK) + size(18))
-    for level, points in enumerate([36, 29, 25, 23, 22, 22, 22, 22, 22], 1):
-        border = '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="7" w:color="DCE5EB"/></w:pBdr>' if level == 1 else ''
-        p = '<w:keepNext/><w:keepLines/>' + border + spacing(before=360 if level < 3 else 240, after=140, line=288) + f'<w:outlineLvl w:val="{level - 1}"/>'
+    style("Date", "Date", p=spacing(after=160, line=276), r=color(INK) + size(18))
+    # Half-points for text, twentieths of a point for paragraph spacing.
+    headings = [(40, 300, 140), (32, 240, 100), (28, 200, 80),
+                (25, 160, 60), (23, 140, 60), (22, 120, 40)]
+    for level, (points, before, after) in enumerate(headings + [headings[-1]] * 3, 1):
+        border = '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="4" w:color="DCE5EB"/></w:pBdr>' if level == 1 else ''
+        p = '<w:keepNext/><w:keepLines/>' + border + spacing(before=before, after=after, line=288) + f'<w:outlineLvl w:val="{level - 1}"/>'
         style(f"Heading{level}", f"Heading {level}", p=p, r=FONT + '<w:b/><w:bCs/><w:i w:val="0"/>' + color(INK) + size(points))
 
     code_border = '<w:pBdr>' + ''.join(f'<w:{side} w:val="single" w:sz="4" w:space="7" w:color="DFE5EB"/>' for side in ("top", "left", "bottom", "right")) + '</w:pBdr>'
@@ -140,12 +143,17 @@ def make_styles(base, token_names):
         r = MONO + f'<w:b w:val="{int(strong)}"/><w:bCs w:val="{int(strong)}"/><w:i w:val="0"/><w:iCs w:val="0"/>' + color(palette.get(token, INK)) + '<w:shd w:val="clear" w:fill="auto"/>'
         style(token + "Tok", token + "Tok", kind="character", based="VerbatimChar", r=r)
 
-    quote_p = '<w:pBdr><w:left w:val="single" w:sz="18" w:space="9" w:color="81AAB9"/></w:pBdr>' + spacing(before=120, after=160, line=312) + '<w:ind w:left="280" w:right="140" w:firstLine="0"/>'
-    style("BlockText", "Block Text", p=quote_p, r=color(INK) + '<w:i w:val="0"/><w:iCs w:val="0"/>')
+    quote_p = ('<w:pBdr><w:left w:val="single" w:sz="16" w:space="8" w:color="7B9CBC"/></w:pBdr>'
+               '<w:shd w:val="clear" w:fill="F4F7FB"/>' + spacing(before=120, after=120, line=336)
+               + '<w:ind w:left="240" w:right="120" w:firstLine="0"/>')
+    style("BlockText", "Block Text", p=quote_p, r=color("435566") + '<w:i w:val="0"/><w:iCs w:val="0"/>')
+    style("Quote", "Quote", based="BlockText")
     style("FootnoteBlockText", "Footnote Block Text", based="BlockText", r=size(18))
     style("FootnoteText", "Footnote Text", p=spacing(after=60, line=288), r=size(18) + color(INK))
     style("FootnoteReference", "Footnote Reference", kind="character", based="DefaultParagraphFont", r=color(INK) + '<w:vertAlign w:val="superscript"/>')
-    style("Hyperlink", "Hyperlink", kind="character", based="DefaultParagraphFont", r=color(LINK) + '<w:u w:val="single"/>')
+    for sid, name in [("Hyperlink", "Hyperlink"), ("FollowedHyperlink", "FollowedHyperlink")]:
+        style(sid, name, kind="character", based="DefaultParagraphFont", r=color(LINK) + '<w:u w:val="single"/>')
+    style("LinkedCode", "Linked Code", kind="character", based="Hyperlink", r=MONO + size(19) + '<w:noProof/>')
     style("SectionNumber", "Section Number", kind="character", based="DefaultParagraphFont", r=color(INK))
     style("BodyTextChar", "Body Text Char", kind="character", based="DefaultParagraphFont", r=FONT)
     style("DefinitionTerm", "Definition Term", p='<w:keepNext/>' + spacing(before=120, after=60), r='<w:b/><w:bCs/>')
@@ -166,11 +174,11 @@ def make_styles(base, token_names):
     style("Footer", "footer", p=spacing(after=0, line=240) + '<w:jc w:val="right"/>', r=size(17) + color(INK))
 
     borders = ''.join(f'<w:{side} w:val="single" w:sz="4" w:color="DFE5EB"/>' for side in ('top', 'left', 'bottom', 'right', 'insideH')) + '<w:insideV w:val="nil"/>'
-    margins = ''.join(f'<w:{side} w:w="{value}" w:type="dxa"/>' for side, value in [('top', 100), ('left', 140), ('bottom', 100), ('right', 140)])
+    margins = ''.join(f'<w:{side} w:w="{value}" w:type="dxa"/>' for side, value in [('top', 80), ('left', 140), ('bottom', 80), ('right', 140)])
     # Center the table as an object; cell paragraphs retain Markdown column alignment.
     table = f'<w:tblPr><w:tblStyleRowBandSize w:val="1"/><w:jc w:val="center"/><w:tblBorders>{borders}</w:tblBorders><w:tblCellMar>{margins}</w:tblCellMar></w:tblPr>'
     table += '<w:trPr><w:cantSplit/></w:trPr><w:tcPr><w:vAlign w:val="center"/></w:tcPr>'
-    table += f'<w:tblStylePr w:type="firstRow"><w:rPr><w:b/><w:bCs/>{color(INK)}</w:rPr><w:tcPr><w:shd w:val="clear" w:fill="E8F0F4"/></w:tcPr></w:tblStylePr>'
+    table += f'<w:tblStylePr w:type="firstRow"><w:rPr><w:b/><w:bCs/>{color(INK)}</w:rPr><w:tcPr><w:shd w:val="clear" w:fill="ECF2F8"/></w:tcPr></w:tblStylePr>'
     table += '<w:tblStylePr w:type="band1Horz"><w:tcPr><w:shd w:val="clear" w:fill="F7F9FB"/></w:tcPr></w:tblStylePr>'
     style("Table", "Table", kind="table", based=None, p=spacing(after=0, line=288), r=FONT + color(INK) + size(20), tail=table)
     return canonical_styles(doc)
@@ -204,7 +212,7 @@ def standard_styles(data):
     for shading in doc.getElementsByTagName('w:shd'):
         fill = shading.getAttribute('w:fill')
         if fill != 'auto':
-            shading.setAttribute('w:fill', 'F2F2F2' if fill in ('E8F0F4', 'F3F6F8') else 'FFFFFF')
+            shading.setAttribute('w:fill', 'F2F2F2' if fill in ('ECF2F8', 'F3F6F8') else 'FFFFFF')
     for node in doc.getElementsByTagName('*'):
         if node.hasAttribute('w:color'):
             node.setAttribute('w:color', 'B7B7B7')
@@ -220,15 +228,14 @@ def standard_styles(data):
             replace_child(doc, r[0], 'w:szCs', '<w:szCs w:val="24"/>')
         if sid == 'Title' or sid.startswith('Heading'):
             replace_child(doc, r[0], 'w:rFonts', heading_font)
-            if sid == 'Title':
-                replace_child(doc, r[0], 'w:sz', '<w:sz w:val="44"/>')
-                replace_child(doc, r[0], 'w:szCs', '<w:szCs w:val="44"/>')
+            # The standard template uses a larger, 12 pt body.
+            if sid == 'Title' or sid in ('Heading4', 'Heading5', 'Heading6', 'Heading7', 'Heading8', 'Heading9'):
+                points = {'Title': 48, 'Heading4': 26, 'Heading5': 25}.get(sid, 24)
+                replace_child(doc, r[0], 'w:sz', f'<w:sz w:val="{points}"/>')
+                replace_child(doc, r[0], 'w:szCs', f'<w:szCs w:val="{points}"/>')
             if p:
                 for border in children(p[0], 'w:pBdr'):
                     p[0].removeChild(border)
-        if sid == 'BlockText' and p:
-            for border in children(p[0], 'w:pBdr'):
-                p[0].removeChild(border)
         if sid == 'Table':
             for border in style.getElementsByTagName('w:insideV'):
                 border.setAttribute('w:val', 'single')
@@ -257,15 +264,32 @@ def make_reference(pandoc, standard=False):
     title = '标准黑白 · Standard' if standard else '技术文档'
     subtitle = '规范、清晰的 Word 文档样式' if standard else '中文技术文章的 Word 导出样式'
     body = paragraph('Title', title) + paragraph('Subtitle', subtitle)
-    body += paragraph('BodyText', '在 Typora 的偏好设置 → 导出 → Word (.docx) 中，将本文件选为“样式参考 / Style Reference”。随后正常导出即可。')
-    body += paragraph('Heading1', '完整的文档样式') + paragraph('BodyText', '本模板覆盖标题、正文、代码、表格、引用、列表、图片说明、脚注、目录与页码。字体与颜色已经内置，无需额外的主题文件。')
+    body += paragraph('BodyText', '在 Typora 的偏好设置 → 导出 → Word (.docx) 中，将本文件选为“样式文件 / Style Reference”。随后正常导出即可。')
+    body += paragraph('Heading1', '文档样式') + paragraph('BodyText', '本模板覆盖标题、正文、代码、表格、引用、列表、图片说明、脚注、目录与页码。无需安装其他主题。')
     body += paragraph('BlockText', '本页仅用于介绍模板。作为样式参考导出时，这些说明文字不会出现在你的文章中。')
     example = 'standard' if standard else 'technical-blog'
-    body += paragraph('Heading2', '查看完整效果') + paragraph('BodyText', f'在线样例：https://github.com/taifuer/typora-template/blob/main/word/examples/{example}.docx。预览与说明：https://github.com/taifuer/typora-template/blob/main/word/README.md。')
+    body += paragraph('Heading2', '可选的导出设置')
+    body += paragraph('BodyText', '可在“自定义参数”中设置表格满宽和代码链接下划线。要缩小列表标记与正文的间距，在“导出后”添加列表调整命令。详见配置说明。')
+    links = [('rIdExample', '查看样例', f'examples/{example}.docx'),
+             ('rIdGuide', '配置说明', 'README.md')]
+    body += '<w:p><w:pPr><w:pStyle w:val="BodyText"/></w:pPr>' + '<w:r><w:t xml:space="preserve">   </w:t></w:r>'.join(
+        f'<w:hyperlink r:id="{rid}"><w:r><w:rPr><w:rStyle w:val="Hyperlink"/></w:rPr><w:t>{label}</w:t></w:r></w:hyperlink>'
+        for rid, label, _ in links) + '</w:p>'
     parts['word/document.xml'] = f'<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="{W}" xmlns:r="{R}"><w:body>{body}{sect}</w:body></w:document>'.encode()
     footer = '<w:p><w:pPr><w:pStyle w:val="Footer"/></w:pPr><w:r><w:t xml:space="preserve">第 </w:t></w:r><w:fldSimple w:instr="PAGE"><w:r><w:t>1</w:t></w:r></w:fldSimple><w:r><w:t xml:space="preserve"> 页</w:t></w:r></w:p>'
     parts['word/footer-clear.xml'] = f'<?xml version="1.0" encoding="UTF-8"?><w:ftr xmlns:w="{W}">{footer}</w:ftr>'.encode()
     rels = minidom.parseString(parts['word/_rels/document.xml.rels'])
+    # The default reference includes its own sample hyperlink.
+    for old in list(rels.getElementsByTagName('Relationship')):
+        if old.getAttribute('Type') == R + '/hyperlink':
+            rels.documentElement.removeChild(old)
+    for rid, _, path in links:
+        link = rels.createElementNS(rels.documentElement.namespaceURI, 'Relationship')
+        link.setAttribute('Id', rid)
+        link.setAttribute('Type', R + '/hyperlink')
+        link.setAttribute('TargetMode', 'External')
+        link.setAttribute('Target', 'https://github.com/taifuer/typora-template/blob/main/word/' + path)
+        rels.documentElement.appendChild(link)
     rel = rels.createElementNS('http://schemas.openxmlformats.org/package/2006/relationships', 'Relationship')
     for k, v in {'Id': 'rIdClearFooter', 'Type': R + '/footer', 'Target': 'footer-clear.xml'}.items():
         rel.setAttribute(k, v)
@@ -291,7 +315,9 @@ def make_reference(pandoc, standard=False):
 
 
 def export(pandoc, source, output, reference, extra=()):
-    args = ['-f', 'markdown', '-t', 'docx', '--reference-doc', native_path(reference, pandoc), '--resource-path', native_path(source.parent, pandoc), *extra, '-o', '-']
+    args = ['-f', 'markdown', '-t', 'docx', '--reference-doc', native_path(reference, pandoc),
+            '--lua-filter', native_path(ROOT / 'filters/reading.lua', pandoc),
+            '--resource-path', native_path(source.parent, pandoc), *extra, '-o', '-']
     result = run(pandoc, args, source.read_bytes())
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(result)

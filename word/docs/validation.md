@@ -1,6 +1,6 @@
 # 制作与验证记录
 
-日期：2026-09-15。两套独立的样式参考文件：标准黑白、技术文档。本次补充表格整体居中、题注段内不分页、可选无题注图片居中配置，以及版本发布包规范。
+本次检查标准黑白和技术文档两套模板的标题层级、引用、链接、表宽与分页。
 
 ## 验证环境与结果
 
@@ -8,25 +8,25 @@
 |---|---|
 | 制作环境 | WSL Ubuntu 24.04，Python 3.12 标准库 |
 | 导出引擎 | Windows 已安装的 Pandoc 2.18 |
-| Word 渲染 | Microsoft Word 16.0，Build 16.0.20228 |
+| Word 渲染 | Microsoft Word 16.0，Build 16.0.20527 |
 | 标准文档预览 | 2 页，实际字体含 SimSun、SimHei、Times New Roman、Consolas |
 | 技术文章预览 | 3 页，实际字体含 Microsoft YaHei、Times New Roman、Consolas、Cambria Math |
 | 元素覆盖预览 | 4 页，检查各级标题、目录、嵌套列表、任务列表、引用、代码、表格、图片、公式、脚注、链接与分隔线 |
-| 分页检查 | 两套各 5 页，70 行代码、45 行表格，表头在续页重复，末尾标记完整 |
-| 对齐检查 | 两套 × Markdown/native 输入 × 启用/不启用图片配置，共 8 份导出；图题、空题注图片、带链接图片、行内图片、显式样式和左/中/右列对齐均检查 |
+| 分页检查 | 标准版 4 页、技术版 5 页，70 行代码、45 行表格，续页表头和末尾标记完整 |
+| 对齐检查 | 两套模板 × Markdown/native 输入 × 同时启用或关闭两项 Lua 配置，共 8 份导出。检查表宽、列对齐、引用中的文字与代码链接、题注、行内和独立图片 |
 | 内容保真 | 逐块比较 Markdown 与 DOCX 的代码文本，保留空行、缩进、特殊符号和中文 |
 | 文件结构 | DOCX ZIP/XML 可解析；图片内嵌；公式为 OMML；脚注与页码域存在；无字体文件或宏 |
 | PDF 检查 | 检查实际使用的字体和文字横向边界，普通英文单词不在中间断开 |
 
-已用 Pandoc 的 Markdown 输入和 native AST 输入进行导出测试。后者覆盖 Typora 导出链路使用的输入形式，但不是一次完整的 Typora 界面自动化测试。没有修改 Typora 的偏好设置。可选图片配置另验证了非 DOCX 输出不受影响。
+使用 Pandoc 的 Markdown 输入和 Typora 导出所用的 native AST 输入。用带空格的 Windows 路径核对了参数分词与 Pandoc 执行。未操作 Typora 导出界面或修改其偏好设置。两项 Lua 配置对 HTML 输出无影响。
 
-最终 PDF 由本机 Word 生成并检查。两份启用图片配置的 native 对齐样例均为 1 页，窄表与独立图片居中，行内图片跟随正文，显式指定为正文样式的图片保持左对齐。LibreOffice 24.2 用于早期对照，其字体与分页结果不能替代 Word 验证。未验证 WPS、macOS Word 或其他 Pandoc 版本。
+PDF 由本机 Word 生成。两份启用过滤器的 native 对齐样例均为 1 页，表格铺满正文，独立图片居中，行内图片跟随正文，显式指定正文样式的图片保持左对齐。未验证 WPS、macOS Word 或其他 Pandoc 版本。
 
 ## 两套样式的分工
 
 标准版所有命名样式中的文字颜色都是 `000000`，链接保留下划线，代码保留等宽结构但不使用彩色高亮。标题通过字号和字重区分，无蓝色标题或装饰线。正文中文 12 pt 宋体、英文 Times New Roman，标题中文黑体。
 
-技术版正文中文 11 pt 微软雅黑、英文 Times New Roman，代码 9.5 pt Consolas，中文注释使用微软雅黑。代码配色区分关键词、字符串、数字和注释，底色保持浅色。正文、各级标题、列表、表格、题注、脚注和页码均使用纯黑色，仅代码语法高亮与链接保留配色；引用有左侧标线。两套普通英文与数字均为 Times New Roman，代码保留等宽字体，公式保留数学字体。
+技术版正文中文用 11 pt 微软雅黑，英文用 Times New Roman，代码用 9.5 pt Consolas，中文注释用微软雅黑。正文和标题保持黑色，引用使用浅灰蓝底纹和左侧标线，链接使用墨蓝色下划线。代码配色区分关键词、字符串、数字和注释。
 
 两套均明确设置 Normal、Body Text、First Paragraph、Compact、Heading 1–9、Source Code、Verbatim Char、表格、脚注、题注、目录等相关样式，避免只改正文而漏掉标题后首段、列表或表格。列表由 Pandoc 输出为 Word 原生编号结构，不转换成手工符号。
 
@@ -42,7 +42,9 @@ Typora 官方提供 Word 的“Style Reference”入口，且允许建立多个�
 
 正文按单词边界换行，代码允许在字符层面视觉折行。DOCX 中的原始代码文本不变；同时避免将长代码块设置为整段不可分页。[Open XML WordWrap 定义](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.wordprocessing.wordwrap)
 
-表格居中设置在 `Table` 样式的 `tblPr/jc` 中，单元格段落的 `jc` 继续由 Markdown 列对齐生成。带题注图片沿用 `CaptionedFigure`，图题使用 `ImageCaption`；空题注图片在 Pandoc 2.18 中使用 `BodyText`，可选 Lua 配置会把独立图片段落映射到 `Figure`。默认样式与可选配置分别验证，避免将可选配置的效果误报为纯 DOCX 模板的能力。专业排版取舍与字体依据见 [排版与字体说明](style-decisions.md)。
+普通表格只使用模板时，Pandoc 2.18 直接写入 `tblW=auto`，窄表按 `Table` 样式居中。启用 [reading.lua](../filters/reading.lua) 后写入 `pct/5000`，即正文宽度的 100%。对照同一张三列窄表，首列文字起点从距页面左侧 250.73 pt 移到 62.42 pt，与正文齐平。显式设定不等列宽的测试表导出前后列宽相同。样例和分页测试默认启用该配置，单独使用模板时需按[说明](../README.md#表格铺满正文)另行配置。
+
+带题注图片使用 `CaptionedFigure`，图题使用 `ImageCaption`。无题注独立图片可用 [center-images.lua](../filters/center-images.lua) 映射到 `Figure`。详见[排版与字体说明](style-decisions.md)。
 
 ## 重现验证
 
@@ -61,9 +63,12 @@ python3 scripts/check_layout.py --pandoc /path/to/pandoc
 python3 scripts/check_pagination.py --pandoc /path/to/pandoc
 ```
 
-在 Windows PowerShell 中，于 `word/` 目录运行：
+在 Windows PowerShell 中，从 `word/` 目录运行以下命令。先对刚生成的样例执行与 Typora「导出后」相同的列表调整，再渲染 PDF。脚本仅改写 `word/numbering.xml`。Windows 对共享路径有执行限制时，将脚本保存到本机目录后使用其完整路径。
 
 ```powershell
+Get-ChildItem -Path examples, build/pagination -Filter *.docx -File | ForEach-Object {
+    .\filters\compact-lists.ps1 $_.FullName
+}
 .\scripts\render-word.ps1 -CheckAlignment
 .\scripts\render-word.ps1 -Sources @('build/pagination/standard.docx', 'build/pagination/technical.docx') -OutputDirectory 'build/pagination/previews'
 .\scripts\render-word.ps1 -Sources @('build/layout/standard-native-centered.docx', 'build/layout/tech-native-centered.docx') -OutputDirectory 'build/layout/previews' -CheckAlignment
@@ -76,15 +81,15 @@ python3 scripts/validate_render.py
 python3 scripts/render_previews.py --pandoc /path/to/pandoc --browser /path/to/chromium
 ```
 
-`-CheckAlignment` 通过 Word 对象模型检查表格与图片/题注段落的实际对齐属性，不只读取 DOCX 中声明的样式。`check_layout.py` 的不启用配置样例保留为对照，不能将其中无题注图片也解释为已居中。
+`-CheckAlignment` 通过 Word 对象模型检查表格、图片和题注的实际对齐。`validate_render.py` 在 Word PDF 中测量列表标记与正文位置，检查每级 24 磅缩进、标记后约 7 磅的间隙。`check_layout.py` 的无配置样例保留为对照。
 
 `render_previews.py` 生成 README 的四张对照图，需要 Pandoc、Chromium/Chrome 和 Poppler。将 `--browser` 换成本机浏览器可执行文件路径；Pandoc 和 Chromium 均在 PATH 中时，可省略这两个参数。
 
-- 左侧 `*-markdown.png`：从 `examples/` 中的原文提取对应片段，由 Pandoc 转为 HTML，再用浏览器截图；这是 Markdown 渲染预览，不是 Typora 界面截图。标准版展示开头至“信息记录”表格，技术版展示“用代码表达边界”至指数退避公式。
-- 右侧 PNG：由 `pdftoppm` 从已经验证的 Word PDF 中提取标准样例第 1 页、技术样例第 2 页，保留完整页面。Markdown 连续排版与 Word 分页不同，标准表格末行在 Word 第 2 页。
+- 左侧 `*-markdown.png` 由 Pandoc 将各样例开头至第一张表格的内容转为 HTML，浏览器加载仓库中的 Quietype 渲染。WSL 下可加 `--font-dir /mnt/c/Windows/Fonts` 使用本机字体。Word 导出本身无需主题 CSS。
+- 右侧 PNG 由 `pdftoppm` 提取各自 Word PDF 的完整第一页。两张示例表格均完整显示在第一页。
 
 预览图宽 1200 px，保留在仓库中。截图用的 HTML 和浏览器临时文件放在被 Git 忽略的 `build/` 中，浏览器截图不需要额外的 Python 包。
 
-如需生成发布包，在完整仓库根目录运行 `python3 scripts/package.py --version 0.2.2`。两个独立 ZIP 和 `SHA256SUMS` 写入被 Git 忽略的 `dist/`，具体操作见[发布说明](https://github.com/taifuer/typora-template/blob/main/docs/releasing.md)。
+如需生成发布包，在完整仓库根目录运行 `python3 scripts/package.py --version 0.3.0`。两个独立 ZIP 和 `SHA256SUMS` 写入被 Git 忽略的 `dist/`，具体操作见[发布说明](https://github.com/taifuer/typora-template/blob/main/docs/releasing.md)。
 
 模板只负责排版，不承诺将任意 Mermaid、复杂 HTML、特殊提示块或公式交叉引用转换为原生 Word 内容。宽表格仍受列数和内容长度影响。字体缺失或阅读器不同也可能改变分页。

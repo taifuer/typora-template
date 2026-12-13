@@ -51,7 +51,9 @@ lang: zh-CN
     (folder / 'pagination.md').write_text(source, encoding='utf-8')
     native = run(args.pandoc, ['-f', 'markdown', '-t', 'native', '-s'], source.encode())
     for name, template in [('standard', 'standard'), ('technical', 'tech')]:
-        output = run(args.pandoc, ['-f', 'native', '-t', 'docx', '--reference-doc', native_path(ROOT / f'templates/{template}.docx', args.pandoc), '-o', '-'], native)
+        output = run(args.pandoc, ['-f', 'native', '-t', 'docx', '--reference-doc',
+            native_path(ROOT / f'templates/{template}.docx', args.pandoc),
+            '--lua-filter', native_path(ROOT / 'filters/reading.lua', args.pandoc), '-o', '-'], native)
         path = folder / f'{name}.docx'
         path.write_bytes(output)
         with ZipFile(path) as z:
