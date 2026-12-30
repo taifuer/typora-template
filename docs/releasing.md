@@ -34,15 +34,15 @@ Quietype 默认墨蓝。打包时从同一份排版生成青绿和石板灰，�
 在仓库根目录执行：
 
 ```bash
-python3 scripts/package.py --version 0.3.0
+python3 scripts/package.py --version 0.3.1
 ```
 
 生成：
 
 ```text
 dist/
-├── typora-word-0.3.0.zip
-├── quietype-0.3.0.zip
+├── typora-word-0.3.1.zip
+├── quietype-0.3.1.zip
 └── SHA256SUMS
 ```
 
@@ -58,17 +58,17 @@ Windows 可用 PowerShell 的 `Get-FileHash` 获取 SHA-256，并与 `SHA256SUMS
 
 ## 发布 Release
 
-将最终提交推送后，在 [GitHub Releases](https://github.com/taifuer/typora-template/releases) 创建对应版本，标签指向已验证的提交，上传上面的三个附件。以下以 `v0.3.0` 为例，发布新版本时替换版本号。
+将最终提交推送后，在 [GitHub Releases](https://github.com/taifuer/typora-template/releases) 创建对应版本，标签指向已验证的提交，上传上面的三个附件。以下以 `v0.3.1` 为例，发布新版本时替换版本号。
 
 也可先创建草稿并上传附件，检查后发布：
 
 ```bash
-gh release create v0.3.0 --draft --target COMMIT_SHA \
-  --title 'v0.3.0 · Quietype 与 Word 导出模板' \
+gh release create v0.3.1 --draft --target COMMIT_SHA \
+  --title 'v0.3.1 · Quietype 与 Word 导出模板' \
   --notes-file /path/to/release-notes.md \
-  dist/typora-word-0.3.0.zip dist/quietype-0.3.0.zip \
+  dist/typora-word-0.3.1.zip dist/quietype-0.3.1.zip \
   dist/SHA256SUMS
-gh release edit v0.3.0 --draft=false --latest
+gh release edit v0.3.1 --draft=false --latest
 ```
 
 发布后下载附件重新校验，并确认版本标签指向预期提交。正式附件保持固定；后续更新使用新版本号。GitHub 自动提供的 Source code 是完整仓库快照，两个命名 ZIP 仅包含各自的可安装文件。

@@ -107,7 +107,7 @@ body { font-family: var(--tl-font); color: var(--text-color); background: #fffff
 }
 #write a[href] code, #write a[href] tt { color: inherit; }
 #write .md-toc a:not(:hover), #write sup.md-footnote a { text-decoration: none; }
-#write .md-def-link .md-def-name, #write sup.md-footnote { color: var(--primary-color); }
+#write sup.md-footnote { color: var(--primary-color); }
 #write mark { color: #59451c; background: #fae8b5; padding: .06em .15em; border-radius: 2px; }
 #write del { color: var(--tl-muted); }
 #write u { text-underline-offset: .2em; text-decoration-color: var(--tl-underline); }
@@ -273,6 +273,35 @@ body { font-family: var(--tl-font); color: var(--text-color); background: #fffff
 #write .footnote-line { color: var(--tl-muted); font-size: .86rem; }
 #write .footnotes { opacity: 1; }
 #write .footnotes p { color: var(--tl-muted); }
+
+/* Link definitions share Typora's footnote wrapper. Keep the editable fields in flow. */
+#write .md-def-link {
+    margin: .2em 0;
+    font: .9rem/1.55 var(--monospace);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    /* Reserve 14 characters for short labels and one for Typora's separator. */
+    padding-left: 15ch;
+    text-indent: -15ch;
+}
+#write .md-def-link > span { text-indent: 0; }
+#write .md-def-link .md-def-name {
+    min-width: 14ch;
+    padding: 0;
+    text-align: left;
+    font-weight: 400;
+    color: var(--text-color);
+}
+#write .md-def-link .md-def-name::before,
+#write .md-def-link .md-def-name::after { position: static; color: var(--md-char-color); }
+#write .md-def-link .md-def-name:not(:empty)::after { content: "]:"; }
+#write .md-def-link .md-def-url,
+#write .md-def-link .md-def-title { font-family: var(--tl-font); }
+/* Typora switches the focused URL to inline-block, displacing long addresses. */
+#write .md-def-link .md-def-url:not(:empty) { display: inline; word-break: break-all; }
+#write .md-def-link .md-def-url { text-decoration-color: var(--tl-underline); }
+#write .md-def-link .md-def-url:is(:hover, :focus) { text-decoration-color: currentColor; }
+
 #write .md-meta-block {
     padding: .65rem .85rem;
     background: var(--tl-soft);
@@ -290,7 +319,12 @@ body { font-family: var(--tl-font); color: var(--text-color); background: #fffff
 #typora-source .CodeMirror-lines { max-width: var(--quietype-width); }
 #typora-source .cm-header { color: var(--primary-color); }
 #typora-source .cm-comment { color: #637181; }
-#typora-source .cm-link { color: var(--primary-color); }
+#typora-source .cm-link {
+    color: var(--primary-color);
+    text-decoration-color: var(--tl-underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: .16em;
+}
 #typora-source .cm-string { color: #326b4d; }
 #typora-source .cm-formatting { color: var(--md-char-color); }
 #typora-source .cm-strong { color: #29343d; font-weight: 600; }
@@ -301,6 +335,8 @@ body { font-family: var(--tl-font); color: var(--text-color); background: #fffff
 
 @media screen and (max-width: 600px) {
     #write { padding: 20px 16px 48px; }
+    #write .md-def-link { padding-left: 2ch; text-indent: -2ch; margin: .35em 0; }
+    #write .md-def-link .md-def-name:not(:empty) { display: inline; }
     #write h1 { font-size: 1.8rem; }
     #write h2 { font-size: 1.45rem; }
     #write th, #write td { padding: .4em .5em; }

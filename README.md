@@ -13,8 +13,8 @@
 
 | 内容 | 下载 | 包含文件 |
 |---|---|---|
-| Word 导出模板 | [typora-word-0.3.0.zip](https://github.com/taifuer/typora-template/releases/download/v0.3.0/typora-word-0.3.0.zip) | 标准黑白、技术文档两份 DOCX |
-| Quietype 阅读主题 | [quietype-0.3.0.zip](https://github.com/taifuer/typora-template/releases/download/v0.3.0/quietype-0.3.0.zip) | 墨蓝、青绿、石板灰三份独立 CSS |
+| Word 导出模板 | [typora-word-0.3.1.zip](https://github.com/taifuer/typora-template/releases/download/v0.3.1/typora-word-0.3.1.zip) | 标准黑白、技术文档两份 DOCX |
+| Quietype 阅读主题 | [quietype-0.3.1.zip](https://github.com/taifuer/typora-template/releases/download/v0.3.1/quietype-0.3.1.zip) | 墨蓝、青绿、石板灰三份独立 CSS |
 
 ### 导出 Word
 

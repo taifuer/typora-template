@@ -37,11 +37,11 @@ def package(name, version, source, files, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--version', default='dev', help='Release version, e.g. 0.3.0 or v0.3.0 (default: dev)')
+    parser.add_argument('--version', default='dev', help='Release version, e.g. 0.3.1 or v0.3.1 (default: dev)')
     args = parser.parse_args()
     version = args.version.removeprefix('v')
     if version != 'dev' and not re.fullmatch(r'\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?', version):
-        parser.error('Use a version such as 0.3.0, v0.3.0 or 0.3.0-rc.1.')
+        parser.error('Use a version such as 0.3.1, v0.3.1 or 0.3.1-rc.1.')
     subprocess.run([sys.executable, ROOT / 'themes/quietype/scripts/build_variants.py'], check=True)
     required = [f'{source}/{name}' for source, files in PACKAGES.values() for name in files]
     missing = [name for name in required if not (ROOT / name).is_file()]

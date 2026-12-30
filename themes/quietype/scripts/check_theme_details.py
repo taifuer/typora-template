@@ -77,7 +77,17 @@ class Browser:
         self.process.stdout.close()
 
 
-FIXTURE = '''<h1>阅读样式检查</h1>
+def definition(name, url, focused=False):
+    focus = ' md-focus' if focused else ''
+    return (f'<div class="footnotes md-def-link md-end-block{focus}" contenteditable="false">'
+            f'<span class="md-def-name" contenteditable="true">{name}</span>'
+            '<span class="md-def-split md-def-f" contenteditable="false">&nbsp;</span>'
+            f'<span class="md-def-content md-def-url md-auto-disp" contenteditable="true">{url}</span>'
+            '<span class="md-def-split md-auto-hide" contenteditable="false">&nbsp;</span>'
+            '<span class="md-def-title md-auto-disp md-auto-hide" contenteditable="true"></span></div>')
+
+
+FIXTURE = f'''<h1>阅读样式检查</h1>
 <h2>二级</h2><h3>三级</h3><h4>四级</h4><h5>五级</h5><h6>六级</h6>
 <blockquote><p>引用内的
 <span md-inline="link" class="md-link"><a href="https://example.org">普通链接</a></span>
@@ -85,7 +95,9 @@ FIXTURE = '''<h1>阅读样式检查</h1>
 <a class="md-url" href="https://example.org">https://example.org</a>
 <a href="#section" class="md-inner-link"><span md-inline="code"><code>retry</code></span></a>
 </p><blockquote><p>嵌套引用</p></blockquote></blockquote>
-<div class="footnotes md-def-link"><span class="md-def-content md-def-url">https://example.org</span></div>
+{definition('ref', 'https://example.org')}
+{definition('ref-source', 'https://example.org/source')}
+{definition('long-ref', 'https://example.org/' + 'a' * 120, focused=True)}
 <p class="md-def-footnote"><span class="md-def-name">note</span><span class="md-def-content">编辑态脚注说明。</span></p>
 <section class="footnotes"><ol><li><p>组件预览脚注说明。</p></li></ol></section>
 <div class="footnotes-area"><div class="footnote-line"><span class="md-fn-count">1</span><span>原生 HTML 导出脚注说明。</span></div></div>
@@ -119,7 +131,17 @@ MEASURE = r'''() => {
             clientWidth: el.clientWidth, scrollWidth: el.scrollWidth,
             canScroll: el.scrollLeft > 0};
     });
+    const refs = [...document.querySelectorAll('.md-def-link')];
+    const [first, second, long] = refs;
+    const box = el => el.getBoundingClientRect();
+    const address = el => el.querySelector('.md-def-url').getClientRects()[0];
     return {bodyFontSize: parseFloat(getComputedStyle(document.querySelector('#write')).fontSize),
+        definitions: {
+            gap: box(second).top - box(first).bottom,
+            aligned: Math.abs(address(first).left - address(second).left) < 1,
+            sameLine: address(long).top < box(long.querySelector('.md-def-name')).bottom,
+            overflow: refs.some(el => el.scrollWidth > el.clientWidth + 1)
+        },
         printMedia: matchMedia('print').matches,
         headings: [...document.querySelectorAll('#write :is(h1,h2,h3,h4,h5,h6)')]
             .map(el => parseFloat(getComputedStyle(el).fontSize)),
@@ -194,8 +216,13 @@ def main():
                         headings = case['headings']
                         if len(headings) != 6 or not all(a > b for a, b in zip(headings, headings[1:])):
                             errors.append('heading sizes do not decrease at every level')
-                        if case['links'] != ['underline'] * 5 or not case['codeLink']:
+                        if case['links'] != ['underline'] * 7 or not case['codeLink']:
                             errors.append('link decoration or inline code color is missing')
+                        refs = case['definitions']
+                        if not 0 <= refs['gap'] < size * .5 or not refs['aligned']:
+                            errors.append('link definitions are too far apart or misaligned')
+                        if refs['overflow'] or not refs['sameLine']:
+                            errors.append('focused reference URL overflows or starts on a separate line')
                         for role in ('quote', 'link'):
                             sample = case[role]
                             if contrast(sample['foreground'], sample['background']) < 4.5:

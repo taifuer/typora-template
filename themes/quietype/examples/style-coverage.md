@@ -53,6 +53,13 @@ toc-title: 目录
 
 引用结束后的正文应该恢复正常宽度和颜色。
 
+## 参考式链接
+
+服务暂时不可用时，可结合 [503 状态码][status] 和 [Retry-After 响应头][retry-after] 判断何时重试。
+
+[status]: https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Reference/Status/503
+[retry-after]: https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Reference/Headers/Retry-After "重试前的等待时间"
+
 # 代码的五种情况
 
 ## 标记语言的代码

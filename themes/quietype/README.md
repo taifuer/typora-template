@@ -4,12 +4,13 @@
 
 - 六级标题逐级缩小，二级标题下方用一条细线分隔章节。
 - 表格默认铺满正文。引用使用浅底色，正文、引用和表格中的链接都有下划线。
+- 参考式链接定义 `[标签]: URL` 紧凑排列，短标签后的网址对齐，长网址换行时保留缩进。
 - 行内代码采用深灰文字与浅灰底，代码块保留语法高亮和等宽排版。
 - 支持提示框、Mermaid、公式及常用 Markdown 标记。
 
 ## 使用
 
-下载并解压 [Quietype 主题包](https://github.com/taifuer/typora-template/releases/download/v0.3.0/quietype-0.3.0.zip)，按需选择配色。三种配色使用相同的纯白背景、字号和布局。
+下载并解压 [Quietype 主题包](https://github.com/taifuer/typora-template/releases/download/v0.3.1/quietype-0.3.1.zip)，按需选择配色。三种配色使用相同的纯白背景、字号和布局。
 
 | 主题 | 配色 | 文件 |
 |---|---|---|

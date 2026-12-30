@@ -11,7 +11,7 @@
 
 需要 Windows、Typora 和 [Pandoc](https://support.typora.io/Install-and-Use-Pandoc/)。安装 Pandoc 后重启 Typora。若未自动识别，在 **偏好设置 → 导出 → 通用** 中指定 Pandoc 路径。
 
-下载并解压 [Word 模板包](https://github.com/taifuer/typora-template/releases/download/v0.3.0/typora-word-0.3.0.zip)，选择标准黑白（`standard.docx`）或技术文档（`tech.docx`）。
+下载并解压 [Word 模板包](https://github.com/taifuer/typora-template/releases/download/v0.3.1/typora-word-0.3.1.zip)，选择标准黑白（`standard.docx`）或技术文档（`tech.docx`）。
 
 1. 将选中的 DOCX 放到 Windows 本地固定目录。
 2. 在 Typora **偏好设置 → 导出 → Word (.docx) → 样式文件** 中选择模板。
